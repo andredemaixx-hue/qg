@@ -212,21 +212,10 @@ class CompanyHub {
                 COMPANY_HUB_VERSION
             );
         } else {
-            // Development mode - you'll need to build the React app
-            wp_enqueue_script(
-                'company-hub-app',
-                COMPANY_HUB_PLUGIN_URL . 'assets/src/main.jsx',
-                array(),
-                COMPANY_HUB_VERSION,
-                true
-            );
-            
-            wp_enqueue_style(
-                'company-hub-app',
-                COMPANY_HUB_PLUGIN_URL . 'assets/src/App.css',
-                array(),
-                COMPANY_HUB_VERSION
-            );
+            // Development mode - show error message
+            add_action('wp_footer', function() {
+                echo '<script>console.error("Company Hub: Build files not found. Please run: npm run build");</script>';
+            });
         }
         
         // Localize script with initial data

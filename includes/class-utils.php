@@ -20,18 +20,18 @@ class CompanyHub_Utils {
     public static function check_sites_uptime() {
         global $wpdb;
         
-        $sites = $wpdb->get_results("SELECT * FROM {$wpdb->prefix}ch_sites WHERE status = 'active'");
+        $sites = $wpdb->get_results("SELECT * FROM {$wpdb->prefix}companyhub_sites WHERE status = 'active'");
         
         foreach ($sites as $site) {
-            $is_up = self::check_url_status($site->url);
+            $is_up = self::check_url_status($site->primary_url);
             $status = $is_up ? 'up' : 'down';
             
             // Update site status
             $wpdb->update(
-                $wpdb->prefix . 'ch_sites',
+                $wpdb->prefix . 'companyhub_sites',
                 array(
                     'uptime_status' => $status,
-                    'last_check' => current_time('mysql')
+                    'last_uptime_check' => current_time('mysql')
                 ),
                 array('id' => $site->id),
                 array('%s', '%s'),
@@ -93,7 +93,7 @@ class CompanyHub_Utils {
             self::send_email_notification($admin->email, 'Site Fora do Ar', "
                 <h2>Alerta de Downtime</h2>
                 <p>O site <strong>{$site->name}</strong> está fora do ar.</p>
-                <p><strong>URL:</strong> {$site->url}</p>
+                <p><strong>URL:</strong> {$site->primary_url}</p>
                 <p><strong>Horário:</strong> " . current_time('d/m/Y H:i:s') . "</p>
                 <p>Verifique o site o mais rápido possível.</p>
             ");

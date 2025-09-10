@@ -611,6 +611,189 @@ body {
   cursor: not-allowed;
 }
 
+/* Modal improvements */
+.large-modal {
+  max-width: 900px;
+  width: 90vw;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-tabs {
+  display: flex;
+  border-bottom: 1px solid #ddd;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+}
+
+.modal-tabs .tab {
+  padding: 0.75rem 1rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.3s;
+  font-size: 0.9rem;
+}
+
+.modal-tabs .tab.active {
+  border-bottom-color: #3498db;
+  color: #3498db;
+  font-weight: 500;
+}
+
+.modal-tabs .tab:hover {
+  background: #f8f9fa;
+}
+
+.form-content {
+  max-height: 60vh;
+  overflow-y: auto;
+  padding-right: 1rem;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+@media (max-width: 768px) {
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+  
+  .large-modal {
+    width: 95vw;
+    max-height: 95vh;
+  }
+  
+  .modal-tabs {
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  
+  .modal-tabs .tab {
+    flex-shrink: 0;
+  }
+}
+
+/* Site cards improvements */
+.sites-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 1.5rem;
+}
+
+.site-card {
+  background: white;
+  border-radius: 8px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.site-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.site-header h3 {
+  margin: 0;
+  color: #2c3e50;
+  font-size: 1.2rem;
+}
+
+.site-status {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.status-badge, .uptime-badge {
+  padding: 0.25rem 0.5rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.status-badge.green, .uptime-badge.green {
+  background: #d4edda;
+  color: #155724;
+}
+
+.status-badge.red, .uptime-badge.red {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+.status-badge.orange, .uptime-badge.orange {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.status-badge.gray, .uptime-badge.gray {
+  background: #e2e3e5;
+  color: #6c757d;
+}
+
+.site-info {
+  margin-bottom: 1rem;
+}
+
+.site-info p {
+  margin: 0.5rem 0;
+  font-size: 0.9rem;
+  color: #666;
+}
+
+.site-info a {
+  color: #3498db;
+  text-decoration: none;
+}
+
+.site-info a:hover {
+  text-decoration: underline;
+}
+
+.site-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.btn.btn-sm {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.85rem;
+}
+
+.btn.btn-secondary {
+  background: #6c757d;
+  color: white;
+}
+
+.btn.btn-secondary:hover {
+  background: #5a6268;
+}
+
+.btn.btn-danger {
+  background: #dc3545;
+  color: white;
+}
+
+.btn.btn-danger:hover {
+  background: #c82333;
+}
+
 .general-form {
   background: white;
   padding: 2rem;

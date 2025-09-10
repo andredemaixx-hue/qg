@@ -11,560 +11,562 @@ class CompanyHub_API {
         return self::$instance;
     }
     
+    private function __construct() {
+        // Constructor is empty as routes are registered via static method
+    }
+    
     public static function register_routes() {
-        // Auth routes
+        // Authentication routes
         register_rest_route('company-hub/v1', '/auth/login', array(
             'methods' => 'POST',
-            'callback' => array(self::get_instance(), 'login'),
+            'callback' => array(__CLASS__, 'login'),
             'permission_callback' => '__return_true'
         ));
         
         register_rest_route('company-hub/v1', '/auth/logout', array(
             'methods' => 'POST',
-            'callback' => array(self::get_instance(), 'logout'),
+            'callback' => array(__CLASS__, 'logout'),
             'permission_callback' => '__return_true'
         ));
         
         register_rest_route('company-hub/v1', '/auth/me', array(
             'methods' => 'GET',
-            'callback' => array(self::get_instance(), 'get_current_user'),
-            'permission_callback' => array(self::get_instance(), 'check_auth')
+            'callback' => array(__CLASS__, 'get_current_user'),
+            'permission_callback' => '__return_true'
         ));
         
         // Dashboard routes
         register_rest_route('company-hub/v1', '/dashboard/stats', array(
             'methods' => 'GET',
-            'callback' => array(self::get_instance(), 'get_dashboard_stats'),
-            'permission_callback' => array(self::get_instance(), 'check_auth')
+            'callback' => array(__CLASS__, 'get_dashboard_stats'),
+            'permission_callback' => array(__CLASS__, 'check_permissions')
         ));
         
         // Sites routes
         register_rest_route('company-hub/v1', '/sites', array(
             'methods' => 'GET',
-            'callback' => array(self::get_instance(), 'get_sites'),
-            'permission_callback' => array(self::get_instance(), 'check_auth')
+            'callback' => array(__CLASS__, 'get_sites'),
+            'permission_callback' => array(__CLASS__, 'check_permissions')
         ));
         
         register_rest_route('company-hub/v1', '/sites', array(
             'methods' => 'POST',
-            'callback' => array(self::get_instance(), 'create_site'),
-            'permission_callback' => array(self::get_instance(), 'check_admin_auth')
+            'callback' => array(__CLASS__, 'create_site'),
+            'permission_callback' => array(__CLASS__, 'check_permissions')
+        ));
+        
+        register_rest_route('company-hub/v1', '/sites/(?P<id>\d+)', array(
+            'methods' => 'GET',
+            'callback' => array(__CLASS__, 'get_site'),
+            'permission_callback' => array(__CLASS__, 'check_permissions')
+        ));
+        
+        register_rest_route('company-hub/v1', '/sites/(?P<id>\d+)', array(
+            'methods' => 'PUT',
+            'callback' => array(__CLASS__, 'update_site'),
+            'permission_callback' => array(__CLASS__, 'check_permissions')
+        ));
+        
+        register_rest_route('company-hub/v1', '/sites/(?P<id>\d+)', array(
+            'methods' => 'DELETE',
+            'callback' => array(__CLASS__, 'delete_site'),
+            'permission_callback' => array(__CLASS__, 'check_permissions')
+        ));
+        
+        register_rest_route('company-hub/v1', '/sites/(?P<id>\d+)/check-uptime', array(
+            'methods' => 'POST',
+            'callback' => array(__CLASS__, 'check_site_uptime'),
+            'permission_callback' => array(__CLASS__, 'check_permissions')
         ));
         
         // Leads routes
         register_rest_route('company-hub/v1', '/leads', array(
             'methods' => 'GET',
-            'callback' => array(self::get_instance(), 'get_leads'),
-            'permission_callback' => array(self::get_instance(), 'check_auth')
+            'callback' => array(__CLASS__, 'get_leads'),
+            'permission_callback' => array(__CLASS__, 'check_permissions')
         ));
         
         register_rest_route('company-hub/v1', '/leads', array(
             'methods' => 'POST',
-            'callback' => array(self::get_instance(), 'create_lead'),
-            'permission_callback' => array(self::get_instance(), 'check_auth')
+            'callback' => array(__CLASS__, 'create_lead'),
+            'permission_callback' => array(__CLASS__, 'check_permissions')
+        ));
+        
+        register_rest_route('company-hub/v1', '/leads/(?P<id>\d+)', array(
+            'methods' => 'PUT',
+            'callback' => array(__CLASS__, 'update_lead'),
+            'permission_callback' => array(__CLASS__, 'check_permissions')
+        ));
+        
+        register_rest_route('company-hub/v1', '/leads/(?P<id>\d+)', array(
+            'methods' => 'DELETE',
+            'callback' => array(__CLASS__, 'delete_lead'),
+            'permission_callback' => array(__CLASS__, 'check_permissions')
         ));
         
         // Tasks routes
         register_rest_route('company-hub/v1', '/tasks', array(
             'methods' => 'GET',
-            'callback' => array(self::get_instance(), 'get_tasks'),
-            'permission_callback' => array(self::get_instance(), 'check_auth')
+            'callback' => array(__CLASS__, 'get_tasks'),
+            'permission_callback' => array(__CLASS__, 'check_permissions')
         ));
         
         register_rest_route('company-hub/v1', '/tasks', array(
             'methods' => 'POST',
-            'callback' => array(self::get_instance(), 'create_task'),
-            'permission_callback' => array(self::get_instance(), 'check_auth')
+            'callback' => array(__CLASS__, 'create_task'),
+            'permission_callback' => array(__CLASS__, 'check_permissions')
+        ));
+        
+        register_rest_route('company-hub/v1', '/tasks/(?P<id>\d+)', array(
+            'methods' => 'PUT',
+            'callback' => array(__CLASS__, 'update_task'),
+            'permission_callback' => array(__CLASS__, 'check_permissions')
+        ));
+        
+        register_rest_route('company-hub/v1', '/tasks/(?P<id>\d+)', array(
+            'methods' => 'DELETE',
+            'callback' => array(__CLASS__, 'delete_task'),
+            'permission_callback' => array(__CLASS__, 'check_permissions')
         ));
         
         // Financial routes
         register_rest_route('company-hub/v1', '/financial', array(
             'methods' => 'GET',
-            'callback' => array(self::get_instance(), 'get_financial_records'),
-            'permission_callback' => array(self::get_instance(), 'check_admin_auth')
-        ));
-        
-        register_rest_route('company-hub/v1', '/financial', array(
-            'methods' => 'POST',
-            'callback' => array(self::get_instance(), 'create_financial_record'),
-            'permission_callback' => array(self::get_instance(), 'check_admin_auth')
-        ));
-        
-        register_rest_route('company-hub/v1', '/financial/(?P<id>\d+)', array(
-            'methods' => 'PUT',
-            'callback' => array(self::get_instance(), 'update_financial_record'),
-            'permission_callback' => array(self::get_instance(), 'check_admin_auth')
-        ));
-        
-        register_rest_route('company-hub/v1', '/financial/(?P<id>\d+)', array(
-            'methods' => 'DELETE',
-            'callback' => array(self::get_instance(), 'delete_financial_record'),
-            'permission_callback' => array(self::get_instance(), 'check_admin_auth')
-        ));
-        
-        // Sites CRUD routes
-        register_rest_route('company-hub/v1', '/sites/(?P<id>\d+)', array(
-            'methods' => 'PUT',
-            'callback' => array(self::get_instance(), 'update_site'),
-            'permission_callback' => array(self::get_instance(), 'check_admin_auth')
-        ));
-        
-        register_rest_route('company-hub/v1', '/sites/(?P<id>\d+)', array(
-            'methods' => 'DELETE',
-            'callback' => array(self::get_instance(), 'delete_site'),
-            'permission_callback' => array(self::get_instance(), 'check_admin_auth')
-        ));
-        
-        // Leads CRUD routes
-        register_rest_route('company-hub/v1', '/leads/(?P<id>\d+)', array(
-            'methods' => 'PUT',
-            'callback' => array(self::get_instance(), 'update_lead'),
-            'permission_callback' => array(self::get_instance(), 'check_auth')
-        ));
-        
-        register_rest_route('company-hub/v1', '/leads/(?P<id>\d+)', array(
-            'methods' => 'DELETE',
-            'callback' => array(self::get_instance(), 'delete_lead'),
-            'permission_callback' => array(self::get_instance(), 'check_auth')
-        ));
-        
-        // Tasks CRUD routes
-        register_rest_route('company-hub/v1', '/tasks/(?P<id>\d+)', array(
-            'methods' => 'PUT',
-            'callback' => array(self::get_instance(), 'update_task'),
-            'permission_callback' => array(self::get_instance(), 'check_auth')
-        ));
-        
-        register_rest_route('company-hub/v1', '/tasks/(?P<id>\d+)', array(
-            'methods' => 'DELETE',
-            'callback' => array(self::get_instance(), 'delete_task'),
-            'permission_callback' => array(self::get_instance(), 'check_auth')
+            'callback' => array(__CLASS__, 'get_financial_records'),
+            'permission_callback' => array(__CLASS__, 'check_permissions')
         ));
         
         // Backlinks routes
         register_rest_route('company-hub/v1', '/backlinks', array(
             'methods' => 'GET',
-            'callback' => array(self::get_instance(), 'get_backlinks'),
-            'permission_callback' => array(self::get_instance(), 'check_auth')
+            'callback' => array(__CLASS__, 'get_backlinks'),
+            'permission_callback' => array(__CLASS__, 'check_permissions')
         ));
         
         register_rest_route('company-hub/v1', '/backlinks', array(
             'methods' => 'POST',
-            'callback' => array(self::get_instance(), 'create_backlink'),
-            'permission_callback' => array(self::get_instance(), 'check_auth')
+            'callback' => array(__CLASS__, 'create_backlink'),
+            'permission_callback' => array(__CLASS__, 'check_permissions')
         ));
         
         register_rest_route('company-hub/v1', '/backlinks/(?P<id>\d+)', array(
             'methods' => 'PUT',
-            'callback' => array(self::get_instance(), 'update_backlink'),
-            'permission_callback' => array(self::get_instance(), 'check_auth')
+            'callback' => array(__CLASS__, 'update_backlink'),
+            'permission_callback' => array(__CLASS__, 'check_permissions')
         ));
         
         register_rest_route('company-hub/v1', '/backlinks/(?P<id>\d+)', array(
             'methods' => 'DELETE',
-            'callback' => array(self::get_instance(), 'delete_backlink'),
-            'permission_callback' => array(self::get_instance(), 'check_auth')
+            'callback' => array(__CLASS__, 'delete_backlink'),
+            'permission_callback' => array(__CLASS__, 'check_permissions')
         ));
         
         register_rest_route('company-hub/v1', '/backlinks/(?P<id>\d+)/check', array(
             'methods' => 'POST',
-            'callback' => array(self::get_instance(), 'check_backlink'),
-            'permission_callback' => array(self::get_instance(), 'check_auth')
+            'callback' => array(__CLASS__, 'check_backlink'),
+            'permission_callback' => array(__CLASS__, 'check_permissions')
         ));
         
         // SEO routes
         register_rest_route('company-hub/v1', '/seo/keywords', array(
             'methods' => 'GET',
-            'callback' => array(self::get_instance(), 'get_seo_keywords'),
-            'permission_callback' => array(self::get_instance(), 'check_auth')
+            'callback' => array(__CLASS__, 'get_seo_keywords'),
+            'permission_callback' => array(__CLASS__, 'check_permissions')
         ));
         
         register_rest_route('company-hub/v1', '/seo/keywords', array(
             'methods' => 'POST',
-            'callback' => array(self::get_instance(), 'create_seo_keyword'),
-            'permission_callback' => array(self::get_instance(), 'check_auth')
-        ));
-        
-        register_rest_route('company-hub/v1', '/seo/keywords/(?P<id>\d+)', array(
-            'methods' => 'PUT',
-            'callback' => array(self::get_instance(), 'update_seo_keyword'),
-            'permission_callback' => array(self::get_instance(), 'check_auth')
-        ));
-        
-        register_rest_route('company-hub/v1', '/seo/keywords/(?P<id>\d+)', array(
-            'methods' => 'DELETE',
-            'callback' => array(self::get_instance(), 'delete_seo_keyword'),
-            'permission_callback' => array(self::get_instance(), 'check_auth')
+            'callback' => array(__CLASS__, 'create_seo_keyword'),
+            'permission_callback' => array(__CLASS__, 'check_permissions')
         ));
         
         register_rest_route('company-hub/v1', '/seo/rankings', array(
             'methods' => 'GET',
-            'callback' => array(self::get_instance(), 'get_seo_rankings'),
-            'permission_callback' => array(self::get_instance(), 'check_auth')
-        ));
-        
-        register_rest_route('company-hub/v1', '/seo/rankings', array(
-            'methods' => 'POST',
-            'callback' => array(self::get_instance(), 'create_seo_ranking'),
-            'permission_callback' => array(self::get_instance(), 'check_auth')
-        ));
-        
-        register_rest_route('company-hub/v1', '/seo/rankings/(?P<id>\d+)', array(
-            'methods' => 'PUT',
-            'callback' => array(self::get_instance(), 'update_seo_ranking'),
-            'permission_callback' => array(self::get_instance(), 'check_auth')
-        ));
-        
-        register_rest_route('company-hub/v1', '/seo/rankings/(?P<id>\d+)', array(
-            'methods' => 'DELETE',
-            'callback' => array(self::get_instance(), 'delete_seo_ranking'),
-            'permission_callback' => array(self::get_instance(), 'check_auth')
+            'callback' => array(__CLASS__, 'get_seo_rankings'),
+            'permission_callback' => array(__CLASS__, 'check_permissions')
         ));
         
         register_rest_route('company-hub/v1', '/seo/audits', array(
             'methods' => 'GET',
-            'callback' => array(self::get_instance(), 'get_seo_audits'),
-            'permission_callback' => array(self::get_instance(), 'check_auth')
-        ));
-        
-        register_rest_route('company-hub/v1', '/seo/audit/(?P<site_id>\d+)', array(
-            'methods' => 'POST',
-            'callback' => array(self::get_instance(), 'run_seo_audit'),
-            'permission_callback' => array(self::get_instance(), 'check_auth')
+            'callback' => array(__CLASS__, 'get_seo_audits'),
+            'permission_callback' => array(__CLASS__, 'check_permissions')
         ));
         
         // Automation routes
         register_rest_route('company-hub/v1', '/automation/rules', array(
             'methods' => 'GET',
-            'callback' => array(self::get_instance(), 'get_automation_rules'),
-            'permission_callback' => array(self::get_instance(), 'check_admin_auth')
-        ));
-        
-        register_rest_route('company-hub/v1', '/automation/rules', array(
-            'methods' => 'POST',
-            'callback' => array(self::get_instance(), 'create_automation_rule'),
-            'permission_callback' => array(self::get_instance(), 'check_admin_auth')
-        ));
-        
-        register_rest_route('company-hub/v1', '/automation/rules/(?P<id>\d+)', array(
-            'methods' => 'PUT',
-            'callback' => array(self::get_instance(), 'update_automation_rule'),
-            'permission_callback' => array(self::get_instance(), 'check_admin_auth')
-        ));
-        
-        register_rest_route('company-hub/v1', '/automation/rules/(?P<id>\d+)', array(
-            'methods' => 'DELETE',
-            'callback' => array(self::get_instance(), 'delete_automation_rule'),
-            'permission_callback' => array(self::get_instance(), 'check_admin_auth')
+            'callback' => array(__CLASS__, 'get_automation_rules'),
+            'permission_callback' => array(__CLASS__, 'check_permissions')
         ));
         
         register_rest_route('company-hub/v1', '/automation/webhooks', array(
             'methods' => 'GET',
-            'callback' => array(self::get_instance(), 'get_automation_webhooks'),
-            'permission_callback' => array(self::get_instance(), 'check_admin_auth')
-        ));
-        
-        register_rest_route('company-hub/v1', '/automation/webhooks', array(
-            'methods' => 'POST',
-            'callback' => array(self::get_instance(), 'create_automation_webhook'),
-            'permission_callback' => array(self::get_instance(), 'check_admin_auth')
-        ));
-        
-        register_rest_route('company-hub/v1', '/automation/webhooks/(?P<id>\d+)', array(
-            'methods' => 'PUT',
-            'callback' => array(self::get_instance(), 'update_automation_webhook'),
-            'permission_callback' => array(self::get_instance(), 'check_admin_auth')
-        ));
-        
-        register_rest_route('company-hub/v1', '/automation/webhooks/(?P<id>\d+)', array(
-            'methods' => 'DELETE',
-            'callback' => array(self::get_instance(), 'delete_automation_webhook'),
-            'permission_callback' => array(self::get_instance(), 'check_admin_auth')
-        ));
-        
-        register_rest_route('company-hub/v1', '/automation/webhooks/(?P<id>\d+)/test', array(
-            'methods' => 'POST',
-            'callback' => array(self::get_instance(), 'test_automation_webhook'),
-            'permission_callback' => array(self::get_instance(), 'check_admin_auth')
+            'callback' => array(__CLASS__, 'get_automation_webhooks'),
+            'permission_callback' => array(__CLASS__, 'check_permissions')
         ));
         
         // Integrations routes
         register_rest_route('company-hub/v1', '/integrations', array(
             'methods' => 'GET',
-            'callback' => array(self::get_instance(), 'get_integrations'),
-            'permission_callback' => array(self::get_instance(), 'check_admin_auth')
+            'callback' => array(__CLASS__, 'get_integrations'),
+            'permission_callback' => array(__CLASS__, 'check_permissions')
         ));
         
         register_rest_route('company-hub/v1', '/integrations/(?P<type>[a-zA-Z0-9_-]+)', array(
             'methods' => 'POST',
-            'callback' => array(self::get_instance(), 'save_integration'),
-            'permission_callback' => array(self::get_instance(), 'check_admin_auth')
-        ));
-        
-        register_rest_route('company-hub/v1', '/integrations/(?P<type>[a-zA-Z0-9_-]+)', array(
-            'methods' => 'DELETE',
-            'callback' => array(self::get_instance(), 'delete_integration'),
-            'permission_callback' => array(self::get_instance(), 'check_admin_auth')
+            'callback' => array(__CLASS__, 'save_integration'),
+            'permission_callback' => array(__CLASS__, 'check_permissions')
         ));
         
         register_rest_route('company-hub/v1', '/integrations/(?P<type>[a-zA-Z0-9_-]+)/test', array(
             'methods' => 'POST',
-            'callback' => array(self::get_instance(), 'test_integration'),
-            'permission_callback' => array(self::get_instance(), 'check_admin_auth')
+            'callback' => array(__CLASS__, 'test_integration'),
+            'permission_callback' => array(__CLASS__, 'check_permissions')
         ));
         
-        // Metrics routes
-        register_rest_route('company-hub/v1', '/metrics/(?P<site_id>\d+)', array(
-            'methods' => 'GET',
-            'callback' => array(self::get_instance(), 'get_site_metrics'),
-            'permission_callback' => array(self::get_instance(), 'check_auth')
+        register_rest_route('company-hub/v1', '/integrations/(?P<type>[a-zA-Z0-9_-]+)', array(
+            'methods' => 'DELETE',
+            'callback' => array(__CLASS__, 'delete_integration'),
+            'permission_callback' => array(__CLASS__, 'check_permissions')
         ));
     }
     
-    public function check_auth() {
+    public static function check_permissions() {
         $auth = CompanyHub_Auth::get_instance();
-        $security = CompanyHub_Security::get_instance();
-        
-        if (!$auth->is_logged_in()) {
-            return false;
-        }
-        
-        // Additional security checks
-        $current_user = $auth->get_current_user();
-        if (!$current_user || $current_user->status !== 'active') {
-            return false;
-        }
-        
-        return true;
+        return $auth->is_logged_in();
     }
     
-    public function check_admin_auth() {
-        $auth = CompanyHub_Auth::get_instance();
-        $security = CompanyHub_Security::get_instance();
-        
-        if (!$this->check_auth()) {
-            return false;
-        }
-        
-        return $security->validate_permissions('admin');
-    }
-    
-    public function login($request) {
-        $security = CompanyHub_Security::get_instance();
-        $username = $security->sanitize_input($request->get_param('username'));
+    // Authentication endpoints
+    public static function login($request) {
+        $username = sanitize_text_field($request->get_param('username'));
         $password = $request->get_param('password');
         
         if (empty($username) || empty($password)) {
             return new WP_Error('missing_credentials', 'Username and password are required', array('status' => 400));
         }
         
-        // Check for SQL injection attempts
-        if ($security->check_sql_injection($username)) {
-            CompanyHub_Utils::log_activity(0, 'sql_injection_attempt', array('username' => $username));
-            return new WP_Error('invalid_request', 'Invalid request', array('status' => 400));
-        }
-        
-        $result = CompanyHub_Auth::get_instance()->login($username, $password);
+        $auth = CompanyHub_Auth::get_instance();
+        $result = $auth->login($username, $password);
         
         if ($result['success']) {
-            // Log successful login
-            CompanyHub_Utils::log_activity($result['user']['id'], 'login_success', array(
-                'username' => $username,
-                'ip' => $security->get_client_ip()
-            ));
-            
             return rest_ensure_response($result);
         } else {
-            // Log failed login attempt
-            CompanyHub_Utils::log_activity(0, 'login_failed', array(
-                'username' => $username,
-                'ip' => $security->get_client_ip()
-            ));
-            
             return new WP_Error('login_failed', $result['message'], array('status' => 401));
         }
     }
     
-    public function logout($request) {
-        $result = CompanyHub_Auth::get_instance()->logout();
+    public static function logout($request) {
+        $auth = CompanyHub_Auth::get_instance();
+        $result = $auth->logout();
         return rest_ensure_response($result);
     }
     
-    public function get_current_user($request) {
-        $user = CompanyHub_Auth::get_instance()->get_current_user();
-        return rest_ensure_response($user);
+    public static function get_current_user($request) {
+        $auth = CompanyHub_Auth::get_instance();
+        $user = $auth->get_current_user();
+        
+        if ($user) {
+            return rest_ensure_response($user);
+        } else {
+            return new WP_Error('not_logged_in', 'User not logged in', array('status' => 401));
+        }
     }
     
-    public function get_dashboard_stats($request) {
+    // Dashboard endpoints
+    public static function get_dashboard_stats($request) {
         global $wpdb;
         
         $stats = array(
-            'total_sites' => $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}ch_sites WHERE status = 'active'"),
+            'total_sites' => $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}companyhub_sites WHERE status != 'deleted'"),
             'total_leads' => $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}ch_leads"),
-            'new_leads' => $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}ch_leads WHERE status = 'new'"),
+            'new_leads' => $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}ch_leads WHERE status = 'new' AND created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)"),
             'active_tasks' => $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}ch_tasks WHERE status IN ('todo', 'in_progress')"),
-            'sites_down' => $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}ch_sites WHERE uptime_status = 'down'")
+            'sites_down' => $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}companyhub_sites WHERE uptime_status = 'down' AND status = 'active'")
         );
         
         return rest_ensure_response($stats);
     }
     
-    public function get_sites($request) {
+    // Sites endpoints
+    public static function get_sites($request) {
         global $wpdb;
         
         $sites = $wpdb->get_results("
             SELECT s.*, u.username as responsible_name 
-            FROM {$wpdb->prefix}ch_sites s 
+            FROM {$wpdb->prefix}companyhub_sites s 
             LEFT JOIN {$wpdb->prefix}ch_users u ON s.responsible_user_id = u.id 
+            WHERE s.status != 'deleted'
             ORDER BY s.created_at DESC
         ");
+        
+        // Decrypt sensitive data
+        foreach ($sites as &$site) {
+            if (!empty($site->ftp_credentials)) {
+                $site->ftp_credentials = CompanyHub_Utils::decrypt_data($site->ftp_credentials);
+            }
+            if (!empty($site->ssh_credentials)) {
+                $site->ssh_credentials = CompanyHub_Utils::decrypt_data($site->ssh_credentials);
+            }
+            if (!empty($site->db_credentials)) {
+                $site->db_credentials = CompanyHub_Utils::decrypt_data($site->db_credentials);
+            }
+        }
         
         return rest_ensure_response($sites);
     }
     
-    public function update_site($request) {
-        if (!$this->check_admin_auth()) {
-            return new WP_Error('unauthorized', 'Unauthorized', array('status' => 401));
+    public static function get_site($request) {
+        global $wpdb;
+        
+        $id = intval($request->get_param('id'));
+        
+        $site = $wpdb->get_row($wpdb->prepare("
+            SELECT s.*, u.username as responsible_name 
+            FROM {$wpdb->prefix}companyhub_sites s 
+            LEFT JOIN {$wpdb->prefix}ch_users u ON s.responsible_user_id = u.id 
+            WHERE s.id = %d AND s.status != 'deleted'
+        ", $id));
+        
+        if (!$site) {
+            return new WP_Error('site_not_found', 'Site not found', array('status' => 404));
         }
         
+        // Decrypt sensitive data
+        if (!empty($site->ftp_credentials)) {
+            $site->ftp_credentials = CompanyHub_Utils::decrypt_data($site->ftp_credentials);
+        }
+        if (!empty($site->ssh_credentials)) {
+            $site->ssh_credentials = CompanyHub_Utils::decrypt_data($site->ssh_credentials);
+        }
+        if (!empty($site->db_credentials)) {
+            $site->db_credentials = CompanyHub_Utils::decrypt_data($site->db_credentials);
+        }
+        
+        return rest_ensure_response($site);
+    }
+    
+    public static function create_site($request) {
         global $wpdb;
+        
         $security = CompanyHub_Security::get_instance();
         
-        $id = $security->sanitize_input($request->get_param('id'), 'int');
-        
-        // Check if site exists
-        $existing_site = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM {$wpdb->prefix}ch_sites WHERE id = %d",
-            $id
-        ));
-        
-        if (!$existing_site) {
-            return new WP_Error('not_found', 'Site not found', array('status' => 404));
-        }
-        
+        // Validate and sanitize input
         $data = array(
             'name' => $security->sanitize_input($request->get_param('name')),
-            'url' => $security->sanitize_input($request->get_param('url'), 'url'),
+            'primary_url' => $security->sanitize_input($request->get_param('primary_url'), 'url'),
+            'other_urls' => $security->sanitize_input($request->get_param('other_urls'), 'textarea'),
+            'category' => $security->sanitize_input($request->get_param('category')),
+            'cms' => $security->sanitize_input($request->get_param('cms')),
+            'status' => $security->sanitize_input($request->get_param('status')),
             'server' => $security->sanitize_input($request->get_param('server')),
-            'responsible_user_id' => $security->sanitize_input($request->get_param('responsible_user_id'), 'int')
+            'hosting_provider' => $security->sanitize_input($request->get_param('hosting_provider')),
+            'hosting_type' => $security->sanitize_input($request->get_param('hosting_type')),
+            'responsible_user_id' => $security->sanitize_input($request->get_param('responsible_user_id'), 'int'),
+            'team_members' => $security->sanitize_input($request->get_param('team_members'), 'textarea'),
+            'external_providers' => $security->sanitize_input($request->get_param('external_providers'), 'textarea'),
+            'google_analytics_id' => $security->sanitize_input($request->get_param('google_analytics_id')),
+            'search_console_url' => $security->sanitize_input($request->get_param('search_console_url'), 'url'),
+            'tag_manager_id' => $security->sanitize_input($request->get_param('tag_manager_id')),
+            'facebook_pixel_id' => $security->sanitize_input($request->get_param('facebook_pixel_id')),
+            'webhook_urls' => $security->sanitize_input($request->get_param('webhook_urls'), 'textarea'),
+            'main_keywords' => $security->sanitize_input($request->get_param('main_keywords'), 'textarea'),
+            'backlinks_count' => $security->sanitize_input($request->get_param('backlinks_count'), 'int'),
+            'last_audit_date' => $security->sanitize_input($request->get_param('last_audit_date')),
+            'indexation_status' => $security->sanitize_input($request->get_param('indexation_status')),
+            'hosting_cost' => $security->sanitize_input($request->get_param('hosting_cost'), 'float'),
+            'extra_costs' => $security->sanitize_input($request->get_param('extra_costs'), 'float'),
+            'estimated_revenue' => $security->sanitize_input($request->get_param('estimated_revenue'), 'float'),
+            'roi' => $security->sanitize_input($request->get_param('roi'), 'float'),
+            'ssl_status' => $security->sanitize_input($request->get_param('ssl_status')),
+            'dns_status' => $security->sanitize_input($request->get_param('dns_status')),
+            'uptime_alerts' => $security->sanitize_input($request->get_param('uptime_alerts')),
+            'internal_notes' => $security->sanitize_input($request->get_param('internal_notes'), 'textarea')
         );
         
-        // Remove empty values
-        $data = array_filter($data, function($value) {
-            return $value !== '' && $value !== null;
-        });
-        
-        if (empty($data)) {
-            return new WP_Error('no_data', 'No data to update', array('status' => 400));
+        // Encrypt sensitive credentials
+        $ftp_credentials = $request->get_param('ftp_credentials');
+        if (!empty($ftp_credentials)) {
+            $data['ftp_credentials'] = CompanyHub_Utils::encrypt_data(wp_json_encode($ftp_credentials));
         }
         
-        // Validate URL if provided
-        if (isset($data['url']) && !filter_var($data['url'], FILTER_VALIDATE_URL)) {
-            return new WP_Error('invalid_url', 'Invalid URL format', array('status' => 400));
+        $ssh_credentials = $request->get_param('ssh_credentials');
+        if (!empty($ssh_credentials)) {
+            $data['ssh_credentials'] = CompanyHub_Utils::encrypt_data(wp_json_encode($ssh_credentials));
         }
         
-        $result = $wpdb->update(
-            $wpdb->prefix . 'ch_sites',
+        $db_credentials = $request->get_param('db_credentials');
+        if (!empty($db_credentials)) {
+            $data['db_credentials'] = CompanyHub_Utils::encrypt_data(wp_json_encode($db_credentials));
+        }
+        
+        // Required fields validation
+        if (empty($data['name']) || empty($data['primary_url'])) {
+            return new WP_Error('missing_required_fields', 'Name and primary URL are required', array('status' => 400));
+        }
+        
+        $result = $wpdb->insert(
+            $wpdb->prefix . 'companyhub_sites',
             $data,
-            array('id' => $id),
-            array('%s', '%s', '%s', '%d'),
-            array('%d')
+            array('%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%s', '%s', '%f', '%f', '%f', '%f', '%s', '%s', '%s', '%s', '%s', '%s', '%s')
         );
-        
-        if ($result !== false) {
-            // Log activity
-            CompanyHub_Utils::log_activity(
-                CompanyHub_Auth::get_instance()->get_current_user()->id,
-                'site_updated',
-                array('site_id' => $id, 'changes' => array_keys($data))
-            );
-            
-            return rest_ensure_response(array('success' => true));
-        }
-        
-        return new WP_Error('update_failed', 'Failed to update site', array('status' => 500));
-    }
-    
-    public function delete_site($request) {
-        if (!$this->check_admin_auth()) {
-            return new WP_Error('unauthorized', 'Unauthorized', array('status' => 401));
-        }
-        
-        global $wpdb;
-        $security = CompanyHub_Security::get_instance();
-        
-        $id = $security->sanitize_input($request->get_param('id'), 'int');
-        
-        // Check if site exists
-        $existing_site = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM {$wpdb->prefix}ch_sites WHERE id = %d",
-            $id
-        ));
-        
-        if (!$existing_site) {
-            return new WP_Error('not_found', 'Site not found', array('status' => 404));
-        }
-        
-        $result = $wpdb->delete($wpdb->prefix . 'ch_sites', array('id' => $id), array('%d'));
-        
-        if ($result) {
-            // Log activity
-            CompanyHub_Utils::log_activity(
-                CompanyHub_Auth::get_instance()->get_current_user()->id,
-                'site_deleted',
-                array('site_id' => $id, 'site_name' => $existing_site->name)
-            );
-            
-            return rest_ensure_response(array('success' => true));
-        }
-        
-        return new WP_Error('delete_failed', 'Failed to delete site', array('status' => 500));
-    }
-    
-    public function create_site($request) {
-        if (!$this->check_admin_auth()) {
-            return new WP_Error('unauthorized', 'Unauthorized', array('status' => 401));
-        }
-        
-        global $wpdb;
-        $security = CompanyHub_Security::get_instance();
-        
-        $data = array(
-            'name' => $security->sanitize_input($request->get_param('name')),
-            'url' => $security->sanitize_input($request->get_param('url'), 'url'),
-            'server' => $security->sanitize_input($request->get_param('server')),
-            'responsible_user_id' => $security->sanitize_input($request->get_param('responsible_user_id'), 'int')
-        );
-        
-        // Validate required fields
-        if (empty($data['name']) || empty($data['url'])) {
-            return new WP_Error('missing_fields', 'Name and URL are required', array('status' => 400));
-        }
-        
-        // Validate URL format
-        if (!filter_var($data['url'], FILTER_VALIDATE_URL)) {
-            return new WP_Error('invalid_url', 'Invalid URL format', array('status' => 400));
-        }
-        
-        $result = $wpdb->insert($wpdb->prefix . 'ch_sites', $data);
         
         if ($result) {
             $site_id = $wpdb->insert_id;
             
             // Log activity
-            CompanyHub_Utils::log_activity(
-                CompanyHub_Auth::get_instance()->get_current_user()->id,
-                'site_created',
-                array('site_id' => $site_id, 'site_name' => $data['name'])
-            );
+            $auth = CompanyHub_Auth::get_instance();
+            $current_user = $auth->get_current_user();
+            CompanyHub_Utils::log_activity($current_user->id, 'site_created', array('site_id' => $site_id, 'site_name' => $data['name']));
             
-            return rest_ensure_response(array('success' => true, 'id' => $site_id));
+            return rest_ensure_response(array('success' => true, 'site_id' => $site_id));
+        } else {
+            return new WP_Error('create_failed', 'Failed to create site', array('status' => 500));
         }
-        
-        return new WP_Error('create_failed', 'Failed to create site', array('status' => 500));
     }
     
-    public function get_leads($request) {
+    public static function update_site($request) {
+        global $wpdb;
+        
+        $id = intval($request->get_param('id'));
+        $security = CompanyHub_Security::get_instance();
+        
+        // Check if site exists
+        $existing_site = $wpdb->get_row($wpdb->prepare("SELECT * FROM {$wpdb->prefix}companyhub_sites WHERE id = %d AND status != 'deleted'", $id));
+        if (!$existing_site) {
+            return new WP_Error('site_not_found', 'Site not found', array('status' => 404));
+        }
+        
+        // Validate and sanitize input
+        $data = array(
+            'name' => $security->sanitize_input($request->get_param('name')),
+            'primary_url' => $security->sanitize_input($request->get_param('primary_url'), 'url'),
+            'other_urls' => $security->sanitize_input($request->get_param('other_urls'), 'textarea'),
+            'category' => $security->sanitize_input($request->get_param('category')),
+            'cms' => $security->sanitize_input($request->get_param('cms')),
+            'status' => $security->sanitize_input($request->get_param('status')),
+            'server' => $security->sanitize_input($request->get_param('server')),
+            'hosting_provider' => $security->sanitize_input($request->get_param('hosting_provider')),
+            'hosting_type' => $security->sanitize_input($request->get_param('hosting_type')),
+            'responsible_user_id' => $security->sanitize_input($request->get_param('responsible_user_id'), 'int'),
+            'team_members' => $security->sanitize_input($request->get_param('team_members'), 'textarea'),
+            'external_providers' => $security->sanitize_input($request->get_param('external_providers'), 'textarea'),
+            'google_analytics_id' => $security->sanitize_input($request->get_param('google_analytics_id')),
+            'search_console_url' => $security->sanitize_input($request->get_param('search_console_url'), 'url'),
+            'tag_manager_id' => $security->sanitize_input($request->get_param('tag_manager_id')),
+            'facebook_pixel_id' => $security->sanitize_input($request->get_param('facebook_pixel_id')),
+            'webhook_urls' => $security->sanitize_input($request->get_param('webhook_urls'), 'textarea'),
+            'main_keywords' => $security->sanitize_input($request->get_param('main_keywords'), 'textarea'),
+            'backlinks_count' => $security->sanitize_input($request->get_param('backlinks_count'), 'int'),
+            'last_audit_date' => $security->sanitize_input($request->get_param('last_audit_date')),
+            'indexation_status' => $security->sanitize_input($request->get_param('indexation_status')),
+            'hosting_cost' => $security->sanitize_input($request->get_param('hosting_cost'), 'float'),
+            'extra_costs' => $security->sanitize_input($request->get_param('extra_costs'), 'float'),
+            'estimated_revenue' => $security->sanitize_input($request->get_param('estimated_revenue'), 'float'),
+            'roi' => $security->sanitize_input($request->get_param('roi'), 'float'),
+            'ssl_status' => $security->sanitize_input($request->get_param('ssl_status')),
+            'dns_status' => $security->sanitize_input($request->get_param('dns_status')),
+            'uptime_alerts' => $security->sanitize_input($request->get_param('uptime_alerts')),
+            'internal_notes' => $security->sanitize_input($request->get_param('internal_notes'), 'textarea')
+        );
+        
+        // Encrypt sensitive credentials
+        $ftp_credentials = $request->get_param('ftp_credentials');
+        if (!empty($ftp_credentials)) {
+            $data['ftp_credentials'] = CompanyHub_Utils::encrypt_data(wp_json_encode($ftp_credentials));
+        }
+        
+        $ssh_credentials = $request->get_param('ssh_credentials');
+        if (!empty($ssh_credentials)) {
+            $data['ssh_credentials'] = CompanyHub_Utils::encrypt_data(wp_json_encode($ssh_credentials));
+        }
+        
+        $db_credentials = $request->get_param('db_credentials');
+        if (!empty($db_credentials)) {
+            $data['db_credentials'] = CompanyHub_Utils::encrypt_data(wp_json_encode($db_credentials));
+        }
+        
+        $result = $wpdb->update(
+            $wpdb->prefix . 'companyhub_sites',
+            $data,
+            array('id' => $id),
+            array('%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%s', '%s', '%f', '%f', '%f', '%f', '%s', '%s', '%s', '%s', '%s', '%s', '%s'),
+            array('%d')
+        );
+        
+        if ($result !== false) {
+            // Log activity
+            $auth = CompanyHub_Auth::get_instance();
+            $current_user = $auth->get_current_user();
+            CompanyHub_Utils::log_activity($current_user->id, 'site_updated', array('site_id' => $id, 'site_name' => $data['name']));
+            
+            return rest_ensure_response(array('success' => true));
+        } else {
+            return new WP_Error('update_failed', 'Failed to update site', array('status' => 500));
+        }
+    }
+    
+    public static function delete_site($request) {
+        global $wpdb;
+        
+        $id = intval($request->get_param('id'));
+        
+        // Soft delete - just mark as deleted
+        $result = $wpdb->update(
+            $wpdb->prefix . 'companyhub_sites',
+            array('status' => 'deleted'),
+            array('id' => $id),
+            array('%s'),
+            array('%d')
+        );
+        
+        if ($result) {
+            // Log activity
+            $auth = CompanyHub_Auth::get_instance();
+            $current_user = $auth->get_current_user();
+            CompanyHub_Utils::log_activity($current_user->id, 'site_deleted', array('site_id' => $id));
+            
+            return rest_ensure_response(array('success' => true));
+        } else {
+            return new WP_Error('delete_failed', 'Failed to delete site', array('status' => 500));
+        }
+    }
+    
+    public static function check_site_uptime($request) {
+        global $wpdb;
+        
+        $id = intval($request->get_param('id'));
+        
+        $site = $wpdb->get_row($wpdb->prepare("SELECT * FROM {$wpdb->prefix}companyhub_sites WHERE id = %d", $id));
+        
+        if (!$site) {
+            return new WP_Error('site_not_found', 'Site not found', array('status' => 404));
+        }
+        
+        $is_up = CompanyHub_Utils::check_url_status($site->primary_url);
+        $status = $is_up ? 'up' : 'down';
+        
+        // Update site status
+        $wpdb->update(
+            $wpdb->prefix . 'companyhub_sites',
+            array(
+                'uptime_status' => $status,
+                'last_uptime_check' => current_time('mysql')
+            ),
+            array('id' => $id),
+            array('%s', '%s'),
+            array('%d')
+        );
+        
+        return rest_ensure_response(array(
+            'success' => true,
+            'status' => $status,
+            'is_up' => $is_up,
+            'checked_at' => current_time('mysql')
+        ));
+    }
+    
+    // Leads endpoints
+    public static function get_leads($request) {
         global $wpdb;
         
         $leads = $wpdb->get_results("
@@ -577,70 +579,91 @@ class CompanyHub_API {
         return rest_ensure_response($leads);
     }
     
-    public function update_lead($request) {
+    public static function create_lead($request) {
+        global $wpdb;
+        
+        $security = CompanyHub_Security::get_instance();
+        
+        $data = array(
+            'name' => $security->sanitize_input($request->get_param('name')),
+            'email' => $security->sanitize_input($request->get_param('email'), 'email'),
+            'phone' => $security->sanitize_input($request->get_param('phone')),
+            'company' => $security->sanitize_input($request->get_param('company')),
+            'source' => $security->sanitize_input($request->get_param('source')),
+            'status' => $security->sanitize_input($request->get_param('status')),
+            'assigned_to' => $security->sanitize_input($request->get_param('assigned_to'), 'int'),
+            'notes' => $security->sanitize_input($request->get_param('notes'), 'textarea')
+        );
+        
+        if (empty($data['name'])) {
+            return new WP_Error('missing_required_fields', 'Name is required', array('status' => 400));
+        }
+        
+        $result = $wpdb->insert(
+            $wpdb->prefix . 'ch_leads',
+            $data,
+            array('%s', '%s', '%s', '%s', '%s', '%s', '%d', '%s')
+        );
+        
+        if ($result) {
+            return rest_ensure_response(array('success' => true, 'lead_id' => $wpdb->insert_id));
+        } else {
+            return new WP_Error('create_failed', 'Failed to create lead', array('status' => 500));
+        }
+    }
+    
+    public static function update_lead($request) {
         global $wpdb;
         
         $id = intval($request->get_param('id'));
+        $security = CompanyHub_Security::get_instance();
+        
         $data = array(
-            'name' => sanitize_text_field($request->get_param('name')),
-            'email' => sanitize_email($request->get_param('email')),
-            'phone' => sanitize_text_field($request->get_param('phone')),
-            'company' => sanitize_text_field($request->get_param('company')),
-            'source' => sanitize_text_field($request->get_param('source')),
-            'status' => sanitize_text_field($request->get_param('status')),
-            'notes' => sanitize_textarea_field($request->get_param('notes'))
+            'name' => $security->sanitize_input($request->get_param('name')),
+            'email' => $security->sanitize_input($request->get_param('email'), 'email'),
+            'phone' => $security->sanitize_input($request->get_param('phone')),
+            'company' => $security->sanitize_input($request->get_param('company')),
+            'source' => $security->sanitize_input($request->get_param('source')),
+            'status' => $security->sanitize_input($request->get_param('status')),
+            'assigned_to' => $security->sanitize_input($request->get_param('assigned_to'), 'int'),
+            'notes' => $security->sanitize_input($request->get_param('notes'), 'textarea')
         );
         
         $result = $wpdb->update(
             $wpdb->prefix . 'ch_leads',
             $data,
             array('id' => $id),
-            array('%s', '%s', '%s', '%s', '%s', '%s', '%s'),
+            array('%s', '%s', '%s', '%s', '%s', '%s', '%d', '%s'),
             array('%d')
         );
         
         if ($result !== false) {
             return rest_ensure_response(array('success' => true));
+        } else {
+            return new WP_Error('update_failed', 'Failed to update lead', array('status' => 500));
         }
-        
-        return new WP_Error('update_failed', 'Failed to update lead', array('status' => 500));
     }
     
-    public function delete_lead($request) {
+    public static function delete_lead($request) {
         global $wpdb;
         
         $id = intval($request->get_param('id'));
-        $result = $wpdb->delete($wpdb->prefix . 'ch_leads', array('id' => $id), array('%d'));
+        
+        $result = $wpdb->delete(
+            $wpdb->prefix . 'ch_leads',
+            array('id' => $id),
+            array('%d')
+        );
         
         if ($result) {
             return rest_ensure_response(array('success' => true));
+        } else {
+            return new WP_Error('delete_failed', 'Failed to delete lead', array('status' => 500));
         }
-        
-        return new WP_Error('delete_failed', 'Failed to delete lead', array('status' => 500));
     }
     
-    public function create_lead($request) {
-        global $wpdb;
-        
-        $data = array(
-            'name' => sanitize_text_field($request->get_param('name')),
-            'email' => sanitize_email($request->get_param('email')),
-            'phone' => sanitize_text_field($request->get_param('phone')),
-            'company' => sanitize_text_field($request->get_param('company')),
-            'source' => sanitize_text_field($request->get_param('source')),
-            'notes' => sanitize_textarea_field($request->get_param('notes'))
-        );
-        
-        $result = $wpdb->insert($wpdb->prefix . 'ch_leads', $data);
-        
-        if ($result) {
-            return rest_ensure_response(array('success' => true, 'id' => $wpdb->insert_id));
-        }
-        
-        return new WP_Error('create_failed', 'Failed to create lead', array('status' => 500));
-    }
-    
-    public function get_tasks($request) {
+    // Tasks endpoints
+    public static function get_tasks($request) {
         global $wpdb;
         
         $tasks = $wpdb->get_results("
@@ -653,18 +676,52 @@ class CompanyHub_API {
         return rest_ensure_response($tasks);
     }
     
-    public function update_task($request) {
+    public static function create_task($request) {
+        global $wpdb;
+        
+        $security = CompanyHub_Security::get_instance();
+        
+        $data = array(
+            'title' => $security->sanitize_input($request->get_param('title')),
+            'description' => $security->sanitize_input($request->get_param('description'), 'textarea'),
+            'status' => $security->sanitize_input($request->get_param('status')),
+            'priority' => $security->sanitize_input($request->get_param('priority')),
+            'assigned_to' => $security->sanitize_input($request->get_param('assigned_to'), 'int'),
+            'project' => $security->sanitize_input($request->get_param('project')),
+            'due_date' => $security->sanitize_input($request->get_param('due_date'))
+        );
+        
+        if (empty($data['title'])) {
+            return new WP_Error('missing_required_fields', 'Title is required', array('status' => 400));
+        }
+        
+        $result = $wpdb->insert(
+            $wpdb->prefix . 'ch_tasks',
+            $data,
+            array('%s', '%s', '%s', '%s', '%d', '%s', '%s')
+        );
+        
+        if ($result) {
+            return rest_ensure_response(array('success' => true, 'task_id' => $wpdb->insert_id));
+        } else {
+            return new WP_Error('create_failed', 'Failed to create task', array('status' => 500));
+        }
+    }
+    
+    public static function update_task($request) {
         global $wpdb;
         
         $id = intval($request->get_param('id'));
+        $security = CompanyHub_Security::get_instance();
+        
         $data = array(
-            'title' => sanitize_text_field($request->get_param('title')),
-            'description' => sanitize_textarea_field($request->get_param('description')),
-            'status' => sanitize_text_field($request->get_param('status')),
-            'priority' => sanitize_text_field($request->get_param('priority')),
-            'assigned_to' => intval($request->get_param('assigned_to')),
-            'project' => sanitize_text_field($request->get_param('project')),
-            'due_date' => sanitize_text_field($request->get_param('due_date'))
+            'title' => $security->sanitize_input($request->get_param('title')),
+            'description' => $security->sanitize_input($request->get_param('description'), 'textarea'),
+            'status' => $security->sanitize_input($request->get_param('status')),
+            'priority' => $security->sanitize_input($request->get_param('priority')),
+            'assigned_to' => $security->sanitize_input($request->get_param('assigned_to'), 'int'),
+            'project' => $security->sanitize_input($request->get_param('project')),
+            'due_date' => $security->sanitize_input($request->get_param('due_date'))
         );
         
         $result = $wpdb->update(
@@ -677,208 +734,142 @@ class CompanyHub_API {
         
         if ($result !== false) {
             return rest_ensure_response(array('success' => true));
+        } else {
+            return new WP_Error('update_failed', 'Failed to update task', array('status' => 500));
         }
-        
-        return new WP_Error('update_failed', 'Failed to update task', array('status' => 500));
     }
     
-    public function delete_task($request) {
+    public static function delete_task($request) {
         global $wpdb;
         
         $id = intval($request->get_param('id'));
-        $result = $wpdb->delete($wpdb->prefix . 'ch_tasks', array('id' => $id), array('%d'));
+        
+        $result = $wpdb->delete(
+            $wpdb->prefix . 'ch_tasks',
+            array('id' => $id),
+            array('%d')
+        );
         
         if ($result) {
             return rest_ensure_response(array('success' => true));
+        } else {
+            return new WP_Error('delete_failed', 'Failed to delete task', array('status' => 500));
         }
-        
-        return new WP_Error('delete_failed', 'Failed to delete task', array('status' => 500));
     }
     
-    public function create_task($request) {
-        global $wpdb;
-        
-        $data = array(
-            'title' => sanitize_text_field($request->get_param('title')),
-            'description' => sanitize_textarea_field($request->get_param('description')),
-            'priority' => sanitize_text_field($request->get_param('priority')),
-            'assigned_to' => intval($request->get_param('assigned_to')),
-            'project' => sanitize_text_field($request->get_param('project')),
-            'due_date' => sanitize_text_field($request->get_param('due_date'))
-        );
-        
-        $result = $wpdb->insert($wpdb->prefix . 'ch_tasks', $data);
-        
-        if ($result) {
-            return rest_ensure_response(array('success' => true, 'id' => $wpdb->insert_id));
-        }
-        
-        return new WP_Error('create_failed', 'Failed to create task', array('status' => 500));
-    }
-    
-    public function get_financial_records($request) {
+    // Financial endpoints
+    public static function get_financial_records($request) {
         global $wpdb;
         
         $records = $wpdb->get_results("
             SELECT f.*, s.name as site_name 
             FROM {$wpdb->prefix}ch_financial f 
-            LEFT JOIN {$wpdb->prefix}ch_sites s ON f.site_id = s.id 
+            LEFT JOIN {$wpdb->prefix}companyhub_sites s ON f.site_id = s.id 
             ORDER BY f.date DESC
         ");
         
         return rest_ensure_response($records);
     }
     
-    public function create_financial_record($request) {
+    // Backlinks endpoints
+    public static function get_backlinks($request) {
         global $wpdb;
         
-        $data = array(
-            'type' => sanitize_text_field($request->get_param('type')),
-            'category' => sanitize_text_field($request->get_param('category')),
-            'description' => sanitize_text_field($request->get_param('description')),
-            'amount' => floatval($request->get_param('amount')),
-            'currency' => sanitize_text_field($request->get_param('currency')) ?: 'BRL',
-            'site_id' => intval($request->get_param('site_id')),
-            'date' => sanitize_text_field($request->get_param('date'))
-        );
-        
-        $result = $wpdb->insert($wpdb->prefix . 'ch_financial', $data);
-        
-        if ($result) {
-            return rest_ensure_response(array('success' => true, 'id' => $wpdb->insert_id));
-        }
-        
-        return new WP_Error('create_failed', 'Failed to create financial record', array('status' => 500));
-    }
-    
-    public function update_financial_record($request) {
-        global $wpdb;
-        
-        $id = intval($request->get_param('id'));
-        $data = array(
-            'type' => sanitize_text_field($request->get_param('type')),
-            'category' => sanitize_text_field($request->get_param('category')),
-            'description' => sanitize_text_field($request->get_param('description')),
-            'amount' => floatval($request->get_param('amount')),
-            'currency' => sanitize_text_field($request->get_param('currency')) ?: 'BRL',
-            'site_id' => intval($request->get_param('site_id')),
-            'date' => sanitize_text_field($request->get_param('date'))
-        );
-        
-        $result = $wpdb->update(
-            $wpdb->prefix . 'ch_financial',
-            $data,
-            array('id' => $id),
-            array('%s', '%s', '%s', '%f', '%s', '%d', '%s'),
-            array('%d')
-        );
-        
-        if ($result !== false) {
-            return rest_ensure_response(array('success' => true));
-        }
-        
-        return new WP_Error('update_failed', 'Failed to update financial record', array('status' => 500));
-    }
-    
-    public function delete_financial_record($request) {
-        global $wpdb;
-        
-        $id = intval($request->get_param('id'));
-        $result = $wpdb->delete($wpdb->prefix . 'ch_financial', array('id' => $id), array('%d'));
-        
-        if ($result) {
-            return rest_ensure_response(array('success' => true));
-        }
-        
-        return new WP_Error('delete_failed', 'Failed to delete financial record', array('status' => 500));
-    }
-    
-    public function get_backlinks($request) {
-        global $wpdb;
-        
-        $backlinks = $wpdb->get_results("
-            SELECT * FROM {$wpdb->prefix}ch_backlinks 
-            ORDER BY created_at DESC
-        ");
+        $backlinks = $wpdb->get_results("SELECT * FROM {$wpdb->prefix}ch_backlinks ORDER BY created_at DESC");
         
         return rest_ensure_response($backlinks);
     }
     
-    public function create_backlink($request) {
+    public static function create_backlink($request) {
         global $wpdb;
         
+        $security = CompanyHub_Security::get_instance();
+        
         $data = array(
-            'source_url' => esc_url_raw($request->get_param('source_url')),
-            'target_url' => esc_url_raw($request->get_param('target_url')),
-            'anchor_text' => sanitize_text_field($request->get_param('anchor_text')),
-            'type' => sanitize_text_field($request->get_param('type'))
+            'source_url' => $security->sanitize_input($request->get_param('source_url'), 'url'),
+            'target_url' => $security->sanitize_input($request->get_param('target_url'), 'url'),
+            'anchor_text' => $security->sanitize_input($request->get_param('anchor_text')),
+            'type' => $security->sanitize_input($request->get_param('type'))
         );
         
-        $result = $wpdb->insert($wpdb->prefix . 'ch_backlinks', $data);
-        
-        if ($result) {
-            return rest_ensure_response(array('success' => true, 'id' => $wpdb->insert_id));
+        if (empty($data['source_url']) || empty($data['target_url'])) {
+            return new WP_Error('missing_required_fields', 'Source URL and target URL are required', array('status' => 400));
         }
         
-        return new WP_Error('create_failed', 'Failed to create backlink', array('status' => 500));
+        $result = $wpdb->insert(
+            $wpdb->prefix . 'ch_backlinks',
+            $data,
+            array('%s', '%s', '%s', '%s')
+        );
+        
+        if ($result) {
+            return rest_ensure_response(array('success' => true, 'backlink_id' => $wpdb->insert_id));
+        } else {
+            return new WP_Error('create_failed', 'Failed to create backlink', array('status' => 500));
+        }
     }
     
-    public function update_backlink($request) {
+    public static function update_backlink($request) {
         global $wpdb;
         
         $id = intval($request->get_param('id'));
+        $security = CompanyHub_Security::get_instance();
+        
         $data = array(
-            'source_url' => esc_url_raw($request->get_param('source_url')),
-            'target_url' => esc_url_raw($request->get_param('target_url')),
-            'anchor_text' => sanitize_text_field($request->get_param('anchor_text')),
-            'type' => sanitize_text_field($request->get_param('type')),
-            'status' => sanitize_text_field($request->get_param('status'))
+            'source_url' => $security->sanitize_input($request->get_param('source_url'), 'url'),
+            'target_url' => $security->sanitize_input($request->get_param('target_url'), 'url'),
+            'anchor_text' => $security->sanitize_input($request->get_param('anchor_text')),
+            'type' => $security->sanitize_input($request->get_param('type'))
         );
         
         $result = $wpdb->update(
             $wpdb->prefix . 'ch_backlinks',
             $data,
             array('id' => $id),
-            array('%s', '%s', '%s', '%s', '%s'),
+            array('%s', '%s', '%s', '%s'),
             array('%d')
         );
         
         if ($result !== false) {
             return rest_ensure_response(array('success' => true));
+        } else {
+            return new WP_Error('update_failed', 'Failed to update backlink', array('status' => 500));
         }
-        
-        return new WP_Error('update_failed', 'Failed to update backlink', array('status' => 500));
     }
     
-    public function delete_backlink($request) {
+    public static function delete_backlink($request) {
         global $wpdb;
         
         $id = intval($request->get_param('id'));
-        $result = $wpdb->delete($wpdb->prefix . 'ch_backlinks', array('id' => $id), array('%d'));
+        
+        $result = $wpdb->delete(
+            $wpdb->prefix . 'ch_backlinks',
+            array('id' => $id),
+            array('%d')
+        );
         
         if ($result) {
             return rest_ensure_response(array('success' => true));
+        } else {
+            return new WP_Error('delete_failed', 'Failed to delete backlink', array('status' => 500));
         }
-        
-        return new WP_Error('delete_failed', 'Failed to delete backlink', array('status' => 500));
     }
     
-    public function check_backlink($request) {
+    public static function check_backlink($request) {
         global $wpdb;
         
         $id = intval($request->get_param('id'));
-        $backlink = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM {$wpdb->prefix}ch_backlinks WHERE id = %d",
-            $id
-        ));
+        
+        $backlink = $wpdb->get_row($wpdb->prepare("SELECT * FROM {$wpdb->prefix}ch_backlinks WHERE id = %d", $id));
         
         if (!$backlink) {
-            return new WP_Error('not_found', 'Backlink not found', array('status' => 404));
+            return new WP_Error('backlink_not_found', 'Backlink not found', array('status' => 404));
         }
         
-        // Check if the backlink is still active
-        $status = CompanyHub_Utils::check_url_status($backlink->source_url) ? 'active' : 'broken';
+        $is_active = CompanyHub_Utils::check_url_status($backlink->source_url);
+        $status = $is_active ? 'active' : 'broken';
         
+        // Update backlink status
         $wpdb->update(
             $wpdb->prefix . 'ch_backlinks',
             array(
@@ -890,423 +881,104 @@ class CompanyHub_API {
             array('%d')
         );
         
-        return rest_ensure_response(array('success' => true, 'status' => $status));
+        return rest_ensure_response(array(
+            'success' => true,
+            'status' => $status,
+            'is_active' => $is_active
+        ));
     }
     
-    // SEO Methods
-    public function get_seo_keywords($request) {
+    // SEO endpoints
+    public static function get_seo_keywords($request) {
         global $wpdb;
         
-        $keywords = $wpdb->get_results("
-            SELECT * FROM {$wpdb->prefix}ch_seo_keywords 
-            ORDER BY created_at DESC
-        ");
+        $keywords = $wpdb->get_results("SELECT * FROM {$wpdb->prefix}ch_seo_keywords ORDER BY created_at DESC");
         
-        return rest_ensure_response($keywords ?: array());
+        return rest_ensure_response($keywords);
     }
     
-    public function create_seo_keyword($request) {
+    public static function create_seo_keyword($request) {
         global $wpdb;
+        
+        $security = CompanyHub_Security::get_instance();
         
         $data = array(
-            'keyword' => sanitize_text_field($request->get_param('keyword')),
-            'target_url' => esc_url_raw($request->get_param('target_url')),
-            'search_volume' => intval($request->get_param('search_volume')),
-            'difficulty' => sanitize_text_field($request->get_param('difficulty'))
+            'keyword' => $security->sanitize_input($request->get_param('keyword')),
+            'target_url' => $security->sanitize_input($request->get_param('target_url'), 'url'),
+            'search_volume' => $security->sanitize_input($request->get_param('search_volume'), 'int'),
+            'difficulty' => $security->sanitize_input($request->get_param('difficulty'))
         );
         
-        $result = $wpdb->insert($wpdb->prefix . 'ch_seo_keywords', $data);
-        
-        if ($result) {
-            return rest_ensure_response(array('success' => true, 'id' => $wpdb->insert_id));
+        if (empty($data['keyword'])) {
+            return new WP_Error('missing_required_fields', 'Keyword is required', array('status' => 400));
         }
         
-        return new WP_Error('create_failed', 'Failed to create SEO keyword', array('status' => 500));
-    }
-    
-    public function update_seo_keyword($request) {
-        global $wpdb;
-        
-        $id = intval($request->get_param('id'));
-        $data = array(
-            'keyword' => sanitize_text_field($request->get_param('keyword')),
-            'target_url' => esc_url_raw($request->get_param('target_url')),
-            'search_volume' => intval($request->get_param('search_volume')),
-            'difficulty' => sanitize_text_field($request->get_param('difficulty'))
-        );
-        
-        $result = $wpdb->update(
+        $result = $wpdb->insert(
             $wpdb->prefix . 'ch_seo_keywords',
             $data,
-            array('id' => $id),
-            array('%s', '%s', '%d', '%s'),
-            array('%d')
+            array('%s', '%s', '%d', '%s')
         );
-        
-        if ($result !== false) {
-            return rest_ensure_response(array('success' => true));
-        }
-        
-        return new WP_Error('update_failed', 'Failed to update SEO keyword', array('status' => 500));
-    }
-    
-    public function delete_seo_keyword($request) {
-        global $wpdb;
-        
-        $id = intval($request->get_param('id'));
-        $result = $wpdb->delete($wpdb->prefix . 'ch_seo_keywords', array('id' => $id), array('%d'));
         
         if ($result) {
-            return rest_ensure_response(array('success' => true));
+            return rest_ensure_response(array('success' => true, 'keyword_id' => $wpdb->insert_id));
+        } else {
+            return new WP_Error('create_failed', 'Failed to create keyword', array('status' => 500));
         }
-        
-        return new WP_Error('delete_failed', 'Failed to delete SEO keyword', array('status' => 500));
     }
     
-    public function get_seo_rankings($request) {
+    public static function get_seo_rankings($request) {
         global $wpdb;
         
-        $rankings = $wpdb->get_results("
-            SELECT * FROM {$wpdb->prefix}ch_seo_rankings 
-            ORDER BY updated_at DESC
-        ");
+        $rankings = $wpdb->get_results("SELECT * FROM {$wpdb->prefix}ch_seo_rankings ORDER BY created_at DESC");
         
-        return rest_ensure_response($rankings ?: array());
+        return rest_ensure_response($rankings);
     }
     
-    public function create_seo_ranking($request) {
-        global $wpdb;
-        
-        $data = array(
-            'keyword' => sanitize_text_field($request->get_param('keyword')),
-            'target_url' => esc_url_raw($request->get_param('target_url')),
-            'current_position' => intval($request->get_param('current_position')),
-            'target_position' => intval($request->get_param('target_position'))
-        );
-        
-        $result = $wpdb->insert($wpdb->prefix . 'ch_seo_rankings', $data);
-        
-        if ($result) {
-            return rest_ensure_response(array('success' => true, 'id' => $wpdb->insert_id));
-        }
-        
-        return new WP_Error('create_failed', 'Failed to create SEO ranking', array('status' => 500));
-    }
-    
-    public function update_seo_ranking($request) {
-        global $wpdb;
-        
-        $id = intval($request->get_param('id'));
-        
-        // Get current position to save as previous
-        $current = $wpdb->get_row($wpdb->prepare(
-            "SELECT current_position FROM {$wpdb->prefix}ch_seo_rankings WHERE id = %d",
-            $id
-        ));
-        
-        $data = array(
-            'keyword' => sanitize_text_field($request->get_param('keyword')),
-            'target_url' => esc_url_raw($request->get_param('target_url')),
-            'previous_position' => $current ? $current->current_position : null,
-            'current_position' => intval($request->get_param('current_position')),
-            'target_position' => intval($request->get_param('target_position'))
-        );
-        
-        $result = $wpdb->update(
-            $wpdb->prefix . 'ch_seo_rankings',
-            $data,
-            array('id' => $id),
-            array('%s', '%s', '%d', '%d', '%d'),
-            array('%d')
-        );
-        
-        if ($result !== false) {
-            return rest_ensure_response(array('success' => true));
-        }
-        
-        return new WP_Error('update_failed', 'Failed to update SEO ranking', array('status' => 500));
-    }
-    
-    public function delete_seo_ranking($request) {
-        global $wpdb;
-        
-        $id = intval($request->get_param('id'));
-        $result = $wpdb->delete($wpdb->prefix . 'ch_seo_rankings', array('id' => $id), array('%d'));
-        
-        if ($result) {
-            return rest_ensure_response(array('success' => true));
-        }
-        
-        return new WP_Error('delete_failed', 'Failed to delete SEO ranking', array('status' => 500));
-    }
-    
-    public function get_seo_audits($request) {
+    public static function get_seo_audits($request) {
         global $wpdb;
         
         $audits = $wpdb->get_results("
             SELECT a.*, s.name as site_name 
-            FROM {$wpdb->prefix}ch_seo_audits a
-            LEFT JOIN {$wpdb->prefix}ch_sites s ON a.site_id = s.id
+            FROM {$wpdb->prefix}ch_seo_audits a 
+            LEFT JOIN {$wpdb->prefix}companyhub_sites s ON a.site_id = s.id 
             ORDER BY a.created_at DESC
         ");
         
-        return rest_ensure_response($audits ?: array());
+        return rest_ensure_response($audits);
     }
     
-    public function run_seo_audit($request) {
+    // Automation endpoints
+    public static function get_automation_rules($request) {
         global $wpdb;
         
-        $site_id = intval($request->get_param('site_id'));
+        $rules = $wpdb->get_results("SELECT * FROM {$wpdb->prefix}ch_automation_rules ORDER BY created_at DESC");
         
-        // Get site info
-        $site = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM {$wpdb->prefix}ch_sites WHERE id = %d",
-            $site_id
-        ));
-        
-        if (!$site) {
-            return new WP_Error('not_found', 'Site not found', array('status' => 404));
-        }
-        
-        // Create audit record
-        $audit_data = array(
-            'site_id' => $site_id,
-            'status' => 'completed',
-            'results' => wp_json_encode(array(
-                'seo_score' => rand(60, 95),
-                'issues_count' => rand(0, 10),
-                'recommendations' => array(
-                    'Optimize meta descriptions',
-                    'Improve page loading speed',
-                    'Add alt text to images'
-                )
-            ))
-        );
-        
-        $result = $wpdb->insert($wpdb->prefix . 'ch_seo_audits', $audit_data);
-        
-        if ($result) {
-            return rest_ensure_response(array('success' => true, 'id' => $wpdb->insert_id));
-        }
-        
-        return new WP_Error('create_failed', 'Failed to create SEO audit', array('status' => 500));
+        return rest_ensure_response($rules);
     }
     
-    // Automation Methods
-    public function get_automation_rules($request) {
+    public static function get_automation_webhooks($request) {
         global $wpdb;
         
-        $rules = $wpdb->get_results("
-            SELECT * FROM {$wpdb->prefix}ch_automation_rules 
-            ORDER BY created_at DESC
-        ");
+        $webhooks = $wpdb->get_results("SELECT * FROM {$wpdb->prefix}ch_automation_webhooks ORDER BY created_at DESC");
         
-        return rest_ensure_response($rules ?: array());
+        return rest_ensure_response($webhooks);
     }
     
-    public function create_automation_rule($request) {
-        global $wpdb;
-        
-        $data = array(
-            'name' => sanitize_text_field($request->get_param('name')),
-            'trigger' => sanitize_text_field($request->get_param('trigger')),
-            'action' => sanitize_text_field($request->get_param('action')),
-            'conditions' => sanitize_textarea_field($request->get_param('conditions')),
-            'webhook_url' => esc_url_raw($request->get_param('webhook_url')),
-            'email_template' => sanitize_textarea_field($request->get_param('email_template')),
-            'is_active' => $request->get_param('is_active') ? 1 : 0
-        );
-        
-        $result = $wpdb->insert($wpdb->prefix . 'ch_automation_rules', $data);
-        
-        if ($result) {
-            return rest_ensure_response(array('success' => true, 'id' => $wpdb->insert_id));
-        }
-        
-        return new WP_Error('create_failed', 'Failed to create automation rule', array('status' => 500));
-    }
-    
-    public function update_automation_rule($request) {
-        global $wpdb;
-        
-        $id = intval($request->get_param('id'));
-        $data = array(
-            'name' => sanitize_text_field($request->get_param('name')),
-            'trigger' => sanitize_text_field($request->get_param('trigger')),
-            'action' => sanitize_text_field($request->get_param('action')),
-            'conditions' => sanitize_textarea_field($request->get_param('conditions')),
-            'webhook_url' => esc_url_raw($request->get_param('webhook_url')),
-            'email_template' => sanitize_textarea_field($request->get_param('email_template')),
-            'is_active' => $request->get_param('is_active') ? 1 : 0
-        );
-        
-        $result = $wpdb->update(
-            $wpdb->prefix . 'ch_automation_rules',
-            $data,
-            array('id' => $id),
-            array('%s', '%s', '%s', '%s', '%s', '%s', '%d'),
-            array('%d')
-        );
-        
-        if ($result !== false) {
-            return rest_ensure_response(array('success' => true));
-        }
-        
-        return new WP_Error('update_failed', 'Failed to update automation rule', array('status' => 500));
-    }
-    
-    public function delete_automation_rule($request) {
-        global $wpdb;
-        
-        $id = intval($request->get_param('id'));
-        $result = $wpdb->delete($wpdb->prefix . 'ch_automation_rules', array('id' => $id), array('%d'));
-        
-        if ($result) {
-            return rest_ensure_response(array('success' => true));
-        }
-        
-        return new WP_Error('delete_failed', 'Failed to delete automation rule', array('status' => 500));
-    }
-    
-    public function get_automation_webhooks($request) {
-        global $wpdb;
-        
-        $webhooks = $wpdb->get_results("
-            SELECT * FROM {$wpdb->prefix}ch_automation_webhooks 
-            ORDER BY created_at DESC
-        ");
-        
-        return rest_ensure_response($webhooks ?: array());
-    }
-    
-    public function create_automation_webhook($request) {
-        global $wpdb;
-        
-        $data = array(
-            'name' => sanitize_text_field($request->get_param('name')),
-            'webhook_url' => esc_url_raw($request->get_param('webhook_url')),
-            'trigger' => sanitize_text_field($request->get_param('trigger')),
-            'is_active' => $request->get_param('is_active') ? 1 : 0
-        );
-        
-        $result = $wpdb->insert($wpdb->prefix . 'ch_automation_webhooks', $data);
-        
-        if ($result) {
-            return rest_ensure_response(array('success' => true, 'id' => $wpdb->insert_id));
-        }
-        
-        return new WP_Error('create_failed', 'Failed to create automation webhook', array('status' => 500));
-    }
-    
-    public function update_automation_webhook($request) {
-        global $wpdb;
-        
-        $id = intval($request->get_param('id'));
-        $data = array(
-            'name' => sanitize_text_field($request->get_param('name')),
-            'webhook_url' => esc_url_raw($request->get_param('webhook_url')),
-            'trigger' => sanitize_text_field($request->get_param('trigger')),
-            'is_active' => $request->get_param('is_active') ? 1 : 0
-        );
-        
-        $result = $wpdb->update(
-            $wpdb->prefix . 'ch_automation_webhooks',
-            $data,
-            array('id' => $id),
-            array('%s', '%s', '%s', '%d'),
-            array('%d')
-        );
-        
-        if ($result !== false) {
-            return rest_ensure_response(array('success' => true));
-        }
-        
-        return new WP_Error('update_failed', 'Failed to update automation webhook', array('status' => 500));
-    }
-    
-    public function delete_automation_webhook($request) {
-        global $wpdb;
-        
-        $id = intval($request->get_param('id'));
-        $result = $wpdb->delete($wpdb->prefix . 'ch_automation_webhooks', array('id' => $id), array('%d'));
-        
-        if ($result) {
-            return rest_ensure_response(array('success' => true));
-        }
-        
-        return new WP_Error('delete_failed', 'Failed to delete automation webhook', array('status' => 500));
-    }
-    
-    public function test_automation_webhook($request) {
-        global $wpdb;
-        
-        $id = intval($request->get_param('id'));
-        $webhook = $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM {$wpdb->prefix}ch_automation_webhooks WHERE id = %d",
-            $id
-        ));
-        
-        if (!$webhook) {
-            return new WP_Error('not_found', 'Webhook not found', array('status' => 404));
-        }
-        
-        // Test webhook
-        $response = wp_remote_post($webhook->webhook_url, array(
-            'body' => wp_json_encode(array(
-                'test' => true,
-                'webhook_id' => $id,
-                'timestamp' => current_time('timestamp'),
-                'source' => 'Company Hub Test'
-            )),
-            'headers' => array(
-                'Content-Type' => 'application/json'
-            ),
-            'timeout' => 10
-        ));
-        
-        if (is_wp_error($response)) {
-            return new WP_Error('webhook_failed', $response->get_error_message(), array('status' => 500));
-        }
-        
-        $status_code = wp_remote_retrieve_response_code($response);
-        
-        // Update last execution
-        $wpdb->update(
-            $wpdb->prefix . 'ch_automation_webhooks',
-            array('last_execution' => current_time('mysql')),
-            array('id' => $id),
-            array('%s'),
-            array('%d')
-        );
-        
-        if ($status_code >= 200 && $status_code < 300) {
-            return rest_ensure_response(array(
-                'success' => true,
-                'message' => 'Webhook test successful',
-                'status_code' => $status_code
-            ));
-        }
-        
-        return new WP_Error('webhook_failed', 'Webhook returned status code: ' . $status_code, array('status' => 500));
-    }
-    
-    public function get_integrations($request) {
+    // Integrations endpoints
+    public static function get_integrations($request) {
         $integrations = get_option('ch_integrations', array());
         
-        // Default integrations structure
+        // Default structure for integrations
         $default_integrations = array(
             'google_analytics' => array(
-                'name' => 'Google Analytics',
                 'status' => 'disconnected',
                 'config' => array()
             ),
             'google_search_console' => array(
-                'name' => 'Google Search Console',
                 'status' => 'disconnected',
                 'config' => array()
             ),
             'webhooks' => array(
-                'name' => 'Webhooks',
                 'status' => 'inactive',
                 'config' => array()
             )
@@ -1317,17 +989,15 @@ class CompanyHub_API {
         return rest_ensure_response($integrations);
     }
     
-    public function save_integration($request) {
+    public static function save_integration($request) {
         $type = sanitize_text_field($request->get_param('type'));
         $config = $request->get_param('config');
         
-        // Sanitize config based on integration type
-        $sanitized_config = $this->sanitize_integration_config($type, $config);
-        
         $integrations = get_option('ch_integrations', array());
+        
         $integrations[$type] = array(
             'status' => 'connected',
-            'config' => $sanitized_config,
+            'config' => $config,
             'updated_at' => current_time('mysql')
         );
         
@@ -1336,7 +1006,20 @@ class CompanyHub_API {
         return rest_ensure_response(array('success' => true));
     }
     
-    public function delete_integration($request) {
+    public static function test_integration($request) {
+        $type = sanitize_text_field($request->get_param('type'));
+        $config = $request->get_param('config');
+        
+        // Placeholder for integration testing
+        // In a real implementation, you would test the actual API connections
+        
+        return rest_ensure_response(array(
+            'success' => true,
+            'message' => 'Integration test successful (placeholder)'
+        ));
+    }
+    
+    public static function delete_integration($request) {
         $type = sanitize_text_field($request->get_param('type'));
         
         $integrations = get_option('ch_integrations', array());
@@ -1344,141 +1027,12 @@ class CompanyHub_API {
         if (isset($integrations[$type])) {
             $integrations[$type] = array(
                 'status' => 'disconnected',
-                'config' => array(),
-                'updated_at' => current_time('mysql')
+                'config' => array()
             );
             
             update_option('ch_integrations', $integrations);
         }
         
         return rest_ensure_response(array('success' => true));
-    }
-    
-    public function test_integration($request) {
-        $type = sanitize_text_field($request->get_param('type'));
-        $config = $request->get_param('config');
-        
-        switch ($type) {
-            case 'google_analytics':
-                return $this->test_google_analytics($config);
-            case 'google_search_console':
-                return $this->test_google_search_console($config);
-            case 'webhooks':
-                return $this->test_webhook($config);
-            default:
-                return new WP_Error('invalid_integration', 'Invalid integration type', array('status' => 400));
-        }
-    }
-    
-    private function sanitize_integration_config($type, $config) {
-        switch ($type) {
-            case 'google_analytics':
-                return array(
-                    'property_id' => sanitize_text_field($config['property_id'] ?? ''),
-                    'api_key' => sanitize_text_field($config['api_key'] ?? ''),
-                    'client_id' => sanitize_text_field($config['client_id'] ?? ''),
-                    'client_secret' => sanitize_text_field($config['client_secret'] ?? '')
-                );
-            case 'google_search_console':
-                return array(
-                    'site_url' => esc_url_raw($config['site_url'] ?? ''),
-                    'api_key' => sanitize_text_field($config['api_key'] ?? ''),
-                    'client_id' => sanitize_text_field($config['client_id'] ?? ''),
-                    'client_secret' => sanitize_text_field($config['client_secret'] ?? '')
-                );
-            case 'webhooks':
-                return array(
-                    'endpoint_url' => esc_url_raw($config['endpoint_url'] ?? ''),
-                    'secret_key' => sanitize_text_field($config['secret_key'] ?? ''),
-                    'events' => array_map('sanitize_text_field', $config['events'] ?? array())
-                );
-            default:
-                return array();
-        }
-    }
-    
-    private function test_google_analytics($config) {
-        // Simulate API test - in production, you would make actual API calls
-        if (empty($config['property_id']) || empty($config['api_key'])) {
-            return new WP_Error('missing_config', 'Property ID and API Key are required', array('status' => 400));
-        }
-        
-        // Mock successful connection
-        return rest_ensure_response(array(
-            'success' => true,
-            'message' => 'Google Analytics connection successful',
-            'data' => array(
-                'property_name' => 'Test Property',
-                'account_id' => '123456789'
-            )
-        ));
-    }
-    
-    private function test_google_search_console($config) {
-        if (empty($config['site_url']) || empty($config['api_key'])) {
-            return new WP_Error('missing_config', 'Site URL and API Key are required', array('status' => 400));
-        }
-        
-        return rest_ensure_response(array(
-            'success' => true,
-            'message' => 'Google Search Console connection successful',
-            'data' => array(
-                'verified_sites' => array($config['site_url'])
-            )
-        ));
-    }
-    
-    private function test_webhook($config) {
-        if (empty($config['endpoint_url'])) {
-            return new WP_Error('missing_config', 'Endpoint URL is required', array('status' => 400));
-        }
-        
-        // Test webhook endpoint
-        $response = wp_remote_post($config['endpoint_url'], array(
-            'body' => wp_json_encode(array(
-                'test' => true,
-                'timestamp' => current_time('timestamp'),
-                'source' => 'Company Hub'
-            )),
-            'headers' => array(
-                'Content-Type' => 'application/json',
-                'X-Company-Hub-Signature' => hash_hmac('sha256', 'test', $config['secret_key'] ?? '')
-            ),
-            'timeout' => 10
-        ));
-        
-        if (is_wp_error($response)) {
-            return new WP_Error('webhook_failed', $response->get_error_message(), array('status' => 500));
-        }
-        
-        $status_code = wp_remote_retrieve_response_code($response);
-        if ($status_code >= 200 && $status_code < 300) {
-            return rest_ensure_response(array(
-                'success' => true,
-                'message' => 'Webhook test successful',
-                'status_code' => $status_code
-            ));
-        }
-        
-        return new WP_Error('webhook_failed', 'Webhook returned status code: ' . $status_code, array('status' => 500));
-    }
-    
-    public function get_site_metrics($request) {
-        global $wpdb;
-        
-        $site_id = intval($request->get_param('site_id'));
-        
-        $metrics = $wpdb->get_results($wpdb->prepare("
-            SELECT * FROM {$wpdb->prefix}ch_metrics 
-            WHERE site_id = %d 
-            ORDER BY date DESC 
-            LIMIT 30
-        ", $site_id));
-        
-        return rest_ensure_response($metrics);
-    }
-    
-    private function get_client_ip() {
-        return CompanyHub_Security::get_instance()->get_client_ip();
     }
 }

@@ -36,22 +36,51 @@ class CompanyHub_Database {
         ) $charset_collate;";
         
         // Sites table
-        $table_sites = $wpdb->prefix . 'ch_sites';
+        $table_sites = $wpdb->prefix . 'companyhub_sites';
         $sql_sites = "CREATE TABLE $table_sites (
             id mediumint(9) NOT NULL AUTO_INCREMENT,
             name varchar(255) NOT NULL,
-            url varchar(255) NOT NULL,
+            primary_url varchar(500) NOT NULL,
+            other_urls text,
+            category varchar(100),
+            cms varchar(100),
             server varchar(255),
+            hosting_provider varchar(255),
+            hosting_type enum('shared','vps','dedicated','cloud') DEFAULT 'shared',
             responsible_user_id mediumint(9),
+            team_members text,
+            external_providers text,
+            ftp_credentials text,
+            ssh_credentials text,
+            db_credentials text,
+            google_analytics_id varchar(100),
+            search_console_url varchar(500),
+            tag_manager_id varchar(100),
+            facebook_pixel_id varchar(100),
+            webhook_urls text,
+            main_keywords text,
+            backlinks_count int DEFAULT 0,
+            last_audit_date date,
+            indexation_status enum('indexed','not_indexed','partial','unknown') DEFAULT 'unknown',
+            hosting_cost decimal(10,2) DEFAULT 0.00,
+            extra_costs decimal(10,2) DEFAULT 0.00,
+            estimated_revenue decimal(10,2) DEFAULT 0.00,
+            roi decimal(5,2) DEFAULT 0.00,
             status enum('active','inactive','maintenance') DEFAULT 'active',
             ssl_status enum('valid','invalid','expired') DEFAULT 'valid',
+            dns_status enum('ok','warning','error') DEFAULT 'ok',
             domain_expiry date,
             uptime_status enum('up','down','unknown') DEFAULT 'unknown',
-            last_check datetime,
+            last_uptime_check datetime,
+            uptime_alerts enum('enabled','disabled') DEFAULT 'enabled',
+            internal_notes text,
+            attached_files text,
             created_at datetime DEFAULT CURRENT_TIMESTAMP,
             updated_at datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
             PRIMARY KEY (id),
-            KEY responsible_user_id (responsible_user_id)
+            KEY responsible_user_id (responsible_user_id),
+            KEY status (status),
+            KEY uptime_status (uptime_status)
         ) $charset_collate;";
         
         // Accounts table
@@ -217,7 +246,8 @@ class CompanyHub_Database {
             PRIMARY KEY (id),
             KEY type (type),
             KEY site_id (site_id),
-            KEY date (date)
+            KEY date (date),
+            FOREIGN KEY (site_id) REFERENCES {$wpdb->prefix}companyhub_sites(id) ON DELETE SET NULL
         ) $charset_collate;";
         
         // Metrics table
@@ -232,7 +262,8 @@ class CompanyHub_Database {
             PRIMARY KEY (id),
             KEY site_id (site_id),
             KEY metric_type (metric_type),
-            KEY date (date)
+            KEY date (date),
+            FOREIGN KEY (site_id) REFERENCES {$wpdb->prefix}companyhub_sites(id) ON DELETE CASCADE
         ) $charset_collate;";
         
         // Activity log table
